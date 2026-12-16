@@ -2,16 +2,16 @@ project:
   title:        "MISA"
   author:       "Jonathan Uhler"
   discord:      ""
-  description:  "An educational 8-bit ISA with extension support for system calls, interrupts, and a privilege modes."
+  description:  "From-the-ground-up educational 8-bit ISA with extension support for system calls, interrupts, and a privilege modes."
   language:     "Amaranth"
   clock_hz:     0       # MARK: Fill in
 
-  tiles: "1x2"          # MARK: Fill in after elaboration/testing
+  tiles: "1x2"
 
-  top_module:  "tt_um_misa"
+  top_module:  "tt_um_jonathanuhler_misa"
 
   source_files:
-    - "project.v"  # MARK: Fill in
+    - "tt_um_jonathanuhler_misa.v"
 
 pinout:
   # Inputs
@@ -22,7 +22,7 @@ pinout:
   ui[4]: "view_select[0]"
   ui[5]: "view_select[1]"
   ui[6]: "view_select[2]"
-  ui[7]: "view_select[3]"
+  ui[7]: "reserved"
 
   # Outputs
   uo[0]: "view[0]"
