@@ -4,7 +4,7 @@ project:
   discord:      ""
   description:  "From-the-ground-up educational 8-bit ISA with extension support for system calls, interrupts, and a privilege modes."
   language:     "Amaranth"
-  clock_hz:     0       # MARK: Fill in
+  clock_hz:     25000000
 
   tiles: "1x2"
 
