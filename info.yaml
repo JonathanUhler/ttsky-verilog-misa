@@ -22,7 +22,7 @@ pinout:
   ui[4]: "view_select[0]"
   ui[5]: "view_select[1]"
   ui[6]: "view_select[2]"
-  ui[7]: "reserved"
+  ui[7]: "pause"
 
   # Outputs
   uo[0]: "view[0]"

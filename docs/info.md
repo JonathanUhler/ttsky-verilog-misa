@@ -182,6 +182,7 @@ Memory bus interactions are described more in the next subsection.
 | `mem_mapped` | 1 | In | Whether the implementation provides memory at `mem_addr`. |
 | `mem_caps` | 3 | In | The kinds of access the memory at `mem_addr` fundamentally/physically allows (independent of MPU configuration): bit 0 = execute, bit 1 = write, bit 2 = read. |
 | `interrupt` | 1 | In | An interrupt request. The core synchronizes and edge-detects this signal itself, so it may be driven asynchronously. |
+| `pause` | 1 | In | While high, stop the core at its next instruction boundary (see Pausing below). Unlike `interrupt`, this signal must already be synchronous to the clock. |
 | `mem_addr` | 16 | Out | The address to perform a memory transaction on when `mem_request` is set high. |
 | `mem_write_data` | 8 | Out | The data to write to `mem_addr` if `mem_write_enable` is high when `mem_request` is set high. |
 | `mem_write_enable` | 1 | Out | Whether the memory transaction when `mem_request` is set high shall be a write. |
@@ -223,7 +224,7 @@ states write the register back into `SADDR`.
 has from its own internal state and whatever is given by the memory controller. The faults are
 checked in the order specified by the ISA chapter:
 
-| Rank | Fault | Decided by | Where |
+| Rank | Fault | Decision Condition | Decision Location |
 |----|----|----|----|
 | 1 | PC overflow | A program counter of `0xFFFF`, or a sequential increment leaving the address range | `elaborate_fetch_lo` and `advance` |
 | 2 | Address overflow | An effective address, stack address, or link register computation leaving its range | The load, store, branch, and decode states |
@@ -267,6 +268,14 @@ three states, which share the one read port and the one write port between them:
 | `EXECUTE_JMP_CSR` | Read `RETIR` into the program counter. |
 | `EXECUTE_RETIR_HI` | Read `RSCIR`, write its high byte to `RSCRATCH0`, and restore `FLAGS` from `CNTXT.FlagsIr`. |
 | `EXECUTE_RETIR_LO` | Read `RSCIR`, write its low byte to `RSCRATCH1`, restore `CNTXT.Ring` from `CNTXT.RingIr`, and clear `CNTXT.InIr`. |
+
+#### Pausing
+
+While `pause` is high, the core self-loops in `PAUSED` at its next instruction boundary and only
+proceeds to `FETCH_LO` when `pause` is cleared. The core checks `pause` in the first cycle of
+`FETCH_LO`, before every other condition in that state. Setting `pause` after that cycle takes
+effect at the next `FETCH_LO`. While paused, the core makes no memory requests and produces no
+`boundary_data` pulses. Pending interrupts are still latched while paused.
 
 ### `QspiController`
 
@@ -330,11 +339,11 @@ buffer is still fetching is answered one cycle after that fetch completes.
 
 The controller only reads ahead of the core after serving an instruction fetch (with `mem_fetch`
 set) or a read of the vector table at `0xFFF0 - 0xFFFF`. After those reads it keeps the burst open
-and reads the next byte into the prefetch buffer, which serves `FETCH_HI` after `FETCH_LO`, the
-next `FETCH_LO` while the core decodes and executes, and `VECTOR_HI` after `VECTOR_LO`. Every other
-read, including every `LD` outside the vector table, is sent as its own frame which reads exactly
-one byte and then closes. A data read served from the prefetch buffer also closes the burst,
-rather than letting the controller read the byte after it.
+and reads the next byte into the prefetch buffer, which serves `FETCH_HI` after `FETCH_LO`, the next
+`FETCH_LO` while the core decodes and executes, and `VECTOR_HI` after `VECTOR_LO`. Every other read,
+including every `LD` outside the vector table, is sent as its own frame which reads exactly one byte
+and then closes. A data read served from the prefetch buffer also closes the burst, rather than
+letting the controller read the byte after it.
 
 The controller does not copy a request into internal registers before sending it. While it sends the
 command, address, and write data, it reads `mem_addr` and `mem_write_data` one nibble ahead into a
@@ -459,15 +468,15 @@ SD1):
 | `uio[7]` | CS2, RAM B  | `cs_n[ChipSelect.RAM_B]` |
 
 The input-only pins are used for interrupt requests, the bus grant, selecting the Pmod device to
-address, and a selector for which diagnostic view appears on the output-only pins:
+address, a selector for which diagnostic view appears on the output-only pins, and pausing the core:
 
 | Pin | Purpose |
 |----|----|
 | `ui_in[0]` | The active-high interrupt request. |
-| `ui_in[1]` | The memory device bus grant, described under Memory Device Ownership above. |
+| `ui_in[1]` | The memory device bus grant, described under Boot Process. |
 | `ui_in[3:2]` | The memory device to address: 00 = RAM A, 01 = RAM B, 10 = flash, 11 = RAM A (again). |
 | `ui_in[6:4]` | Which diagnostic view to present on `uo_out`. |
-| `ui_in[7]` | Reserved. |
+| `ui_in[7]` | The active-high pause request, described under Boot Process. |
 
 ### Memory Settings
 
@@ -550,6 +559,7 @@ encodings.
 | 20   | `HALTED`           |
 | 21   | `TRAP_LINK`        |
 | 22   | `TRAP_ENTER`       |
+| 23   | `PAUSED`           |
 
 `QspiController.state_data`:
 
@@ -697,7 +707,8 @@ takes the following number of cycles.
 Coming soon…
 
 <!--
-## Memory Device Ownership and Boot Flow MARK: MOVE TO BOOT SECTION BELOW
+TODO: Adapt the sections below into this Boot Process page
+&#10;## Memory Device Ownership and Boot Flow MARK: MOVE TO BOOT SECTION BELOW
 &#10;The PSRAM on the Pmod is volatile and the design contains no boot ROM, so a program has to be placed
 into it by the host on the Tiny Tapeout demo board before the design's reset is released. The host
 and the design share one bus with the attached memory, so the design's `ui_in[1]` pin is used by the
@@ -718,6 +729,27 @@ the host may revoke access to the bus at any time (e.g. to inspect memory). The 
 `bus_claim` is low before driving any of the memory bus pins. The bus can be re-granted to the
 design using the steps from above. Revoking access to the bus does not affect the core's state, and
 will simply cause the core to stall the next time it attempts to perform a memory transaction with
-the memory controller. The data lines the host drives while it holds the bus do not change the
+the memory controller. To stop the core at an instruction boundary instead, pause it first (see
+Pausing the Core). The data lines the host drives while it holds the bus do not change the
 memory settings; only a reset does.
+&#10;
+### Pausing the Core
+&#10;The core sees `ui_in[7]` through a synchronizer (see `TtUmMisa`), and parks at its next instruction
+boundary while it is high, as described under Pausing in the `MisaCore` section. `CORE_STATUS`
+reports `PAUSED` once the core has parked, and keeps reporting `HALTED` if the core halted instead.
+&#10;A parked core makes no memory requests, so the memory controller closes any burst it left open once
+the tCEM preset runs out, and the core can stay paused for as long as the clock runs. To stop the
+clock as well:
+&#10;1. With the clock running, raise `ui_in[7]` and wait for `CORE_STATUS` to report `PAUSED` or
+   `HALTED`.
+2. Drop `ui_in[1]` and wait for `bus_claim` (in `MEMORY_STATUS`) to fall. This closes an open burst
+   at once, and discards the controller's prefetched byte, so the core next reads whatever the host
+   leaves in memory.
+3. Stop the clock.
+&#10;To resume, start the clock, raise `ui_in[1]`, and drop `ui_in[7]`.
+&#10;To run exactly one instruction from a stopped, paused core, raise `ui_in[1]` and drop `ui_in[7]`,
+then step the clock by hand until `CORE_STATUS` reports `FETCH_LO`. The controller has not yet seen
+the fetch request, so every chip select is still high. Then raise `ui_in[7]` again and start the
+clock. The core finishes the instruction at full speed and parks at the next boundary, because the
+synchronizer delay is shorter than any instruction.
 -->

@@ -57,6 +57,7 @@ module tt_um_jonathanuhler_misa(uio_in, ena, clk, rst_n, uo_out, uio_out, uio_oe
   wire [7:0] \mem_write_data$13 ;
   wire mem_write_enable;
   wire \mem_write_enable$15 ;
+  wire pause;
   wire [15:0] pc_data;
   (* enum_base_type = "ReadDelay" *)
   (* enum_value_00 = "ONE" *)
@@ -97,11 +98,18 @@ module tt_um_jonathanuhler_misa(uio_in, ena, clk, rst_n, uo_out, uio_out, uio_oe
     .mem_write_data(mem_write_data),
     .mem_write_enable(mem_write_enable),
     .mpu_query_addr(mem_addr),
+    .pause(pause),
     .pc(pc_data),
     .pend_ir(\$3 ),
-    .\port$873$0 (\$4 ),
-    .\port$873$3 (\$5 ),
+    .\port$883$0 (\$4 ),
+    .\port$883$3 (\$5 ),
     .rst(rst)
+  );
+  \tt_um_jonathanuhler_misa.pause_sync  pause_sync (
+    .clk(clk),
+    .rst(rst),
+    .stage1(pause),
+    .ui_in(ui_in)
   );
   \tt_um_jonathanuhler_misa.qspi_controller  qspi_controller (
     .bus_granted(bus_granted),
@@ -120,7 +128,7 @@ module tt_um_jonathanuhler_misa(uio_in, ena, clk, rst_n, uo_out, uio_out, uio_oe
     .out_nibble(sd_o),
     .\port$0$11 (uio_in[2:1]),
     .\port$0$14 (uio_in[5:4]),
-    .\port$796$0 (settings),
+    .\port$806$0 (settings),
     .rst(rst),
     .sck_high(sck),
     .sd_oe(sd_oe)
@@ -209,7 +217,7 @@ module \tt_um_jonathanuhler_misa.bus_granted_sync (clk, rst, stage1, ui_in);
 endmodule
 
 (* generator = "Amaranth" *)
-module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr, mem_request, mem_write_data, mem_write_enable, pend_ir, fsm_state, pc, cause_data, fault_data, \port$873$0 , \port$873$3 , mem_read_data, mem_ready, interrupt);
+module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr, mem_request, mem_write_data, mem_write_enable, pend_ir, fsm_state, pc, cause_data, fault_data, \port$883$0 , \port$883$3 , mem_read_data, mem_ready, pause, interrupt);
   reg \$auto$verilog_backend.cc:2542:dump_module$2  = 0;
   input clk;
   wire clk;
@@ -235,14 +243,16 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
   wire [15:0] cause_data;
   output [15:0] fault_data;
   wire [15:0] fault_data;
-  output [1:0] \port$873$0 ;
-  wire [1:0] \port$873$0 ;
-  output [12:0] \port$873$3 ;
-  wire [12:0] \port$873$3 ;
+  output [1:0] \port$883$0 ;
+  wire [1:0] \port$883$0 ;
+  output [12:0] \port$883$3 ;
+  wire [12:0] \port$883$3 ;
   input [7:0] mem_read_data;
   wire [7:0] mem_read_data;
   input mem_ready;
   wire mem_ready;
+  input pause;
+  wire pause;
   input interrupt;
   wire interrupt;
   wire [15:0] \$1 ;
@@ -273,21 +283,26 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
   wire \$121 ;
   wire \$122 ;
   wire \$123 ;
-  reg [2:0] \$124 ;
-  reg \$125 ;
-  reg \$126 ;
-  reg [4:0] \$127 ;
-  reg [1:0] \$128 ;
-  reg [15:0] \$129 ;
+  wire \$124 ;
+  wire \$125 ;
+  wire \$126 ;
+  wire \$127 ;
+  wire \$128 ;
+  reg [2:0] \$129 ;
   wire \$13 ;
   reg \$130 ;
-  reg [15:0] \$131 ;
-  reg \$132 ;
-  reg [15:0] \$133 ;
-  reg [7:0] \$134 ;
-  wire [1:0] \$135 ;
-  wire [12:0] \$136 ;
+  reg \$131 ;
+  reg [4:0] \$132 ;
+  reg [1:0] \$133 ;
+  reg [15:0] \$134 ;
+  reg \$135 ;
+  reg [15:0] \$136 ;
+  reg \$137 ;
+  reg [15:0] \$138 ;
+  reg [7:0] \$139 ;
   wire [2:0] \$14 ;
+  wire [1:0] \$140 ;
+  wire [12:0] \$141 ;
   wire \$15 ;
   wire \$16 ;
   wire \$17 ;
@@ -305,12 +320,12 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
   wire \$28 ;
   wire \$29 ;
   wire [3:0] \$3 ;
-  wire [16:0] \$30 ;
+  wire \$30 ;
   wire \$31 ;
-  wire [3:0] \$32 ;
-  wire [4:0] \$33 ;
-  wire \$34 ;
-  wire \$35 ;
+  wire [16:0] \$32 ;
+  wire \$33 ;
+  wire [3:0] \$34 ;
+  wire [4:0] \$35 ;
   wire \$36 ;
   wire \$37 ;
   wire \$38 ;
@@ -354,9 +369,9 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
   wire \$72 ;
   wire \$73 ;
   wire \$74 ;
-  wire [3:0] \$75 ;
+  wire \$75 ;
   wire \$76 ;
-  wire \$77 ;
+  wire [3:0] \$77 ;
   wire \$78 ;
   wire \$79 ;
   wire \$8 ;
@@ -403,7 +418,7 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
   reg boundary_data;
   wire boundary_passed;
   wire c;
-  wire \c$88 ;
+  wire \c$89 ;
   wire can_interrupt;
   wire [15:0] \cause_data$53 ;
   wire cin;
@@ -469,7 +484,7 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
   wire mem_mapped;
   wire [2:0] mpu_caps;
   wire n;
-  wire \n$89 ;
+  wire \n$90 ;
   wire [3:0] n1;
   wire [3:0] n2;
   wire [3:0] n3;
@@ -564,7 +579,7 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
   wire true;
   wire user_mode;
   wire v;
-  wire \v$90 ;
+  wire \v$91 ;
   reg vector_read;
   (* enum_base_type = "VectorSelect" *)
   (* enum_value_00 = "INTERRUPT" *)
@@ -586,9 +601,9 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
   (* enum_value_1111 = "CNTXT" *)
   reg [3:0] write_csr_reg;
   reg [15:0] write_data;
-  reg [7:0] \write_data$84 ;
+  reg [7:0] \write_data$85 ;
   reg write_enable;
-  reg \write_enable$86 ;
+  reg \write_enable$87 ;
   (* enum_base_type = "GpReg" *)
   (* enum_value_0000 = "R0" *)
   (* enum_value_0001 = "RA" *)
@@ -609,17 +624,17 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
   reg [3:0] write_gp_reg;
   wire [7:0] y;
   wire z;
-  wire \z$87 ;
+  wire \z$88 ;
   assign pc_sum = pc + 2'h2;
   assign stack_variant = inst[11:8] == 4'hf;
   assign \$1  = stack_variant ? saddr_data : { a, b };
   assign eff_sum = \$1  + { inst[15], inst[15], inst[15], inst[15], inst[15], inst[15], inst[15], inst[15], inst[15], inst[15], inst[15], inst[15], inst[15:12] };
   assign addr_fault = eff_sum[16] ^ inst[15];
-  assign user_mode = privilege_enabled & \$135 [0];
-  assign in_syscall = \$4  & \$136 [12];
-  assign in_interrupt = \$6  & \$136 [10];
-  assign \$9  = \$8  & \$135 [1];
-  assign \$10  = ~ \$136 [10];
+  assign user_mode = privilege_enabled & \$140 [0];
+  assign in_syscall = \$4  & \$141 [12];
+  assign in_interrupt = \$6  & \$141 [10];
+  assign \$9  = \$8  & \$140 [1];
+  assign \$10  = ~ \$141 [10];
   assign can_interrupt = \$9  & \$10 ;
   assign take_interrupt = pend_ir & can_interrupt;
   assign mem_fetch = access_kind == 1'h1;
@@ -638,135 +653,140 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
   assign \$25  = vector_sel == 2'h2;
   assign \$26  = ! vector_sel;
   assign \$27  = ~ fetch_busy;
-  assign \$28  = take_interrupt & \$27 ;
-  assign \$29  = pc == 16'hffff;
-  assign \$30  = pc + 1'h1;
-  assign \$31  = ! inst[3:0];
-  assign \$32  = \$31  ? inst[7:4] : inst[11:8];
-  assign \$33  = inst[11:8] + 1'h1;
-  assign \$34  = ! inst[3:0];
-  assign \$35  = ~ is_syscall;
-  assign \$36  = \$34  & \$35 ;
-  assign \$37  = inst[3:0] == 4'hc;
-  assign \$38  = ~ csr_user_readable;
-  assign \$39  = \$37  & \$38 ;
-  assign \$40  = \$36  | \$39 ;
-  assign \$41  = inst[3:0] == 4'hd;
-  assign \$42  = ~ csr_user_writable;
-  assign \$43  = \$41  & \$42 ;
-  assign \$44  = \$40  | \$43 ;
-  assign \$45  = ~ csr_user_readable;
-  assign \$46  = is_jmp_csr & \$45 ;
-  assign \$47  = \$44  | \$46 ;
-  assign \$48  = user_mode & \$47 ;
-  assign \$49  = in_syscall | in_interrupt;
-  assign \$50  = is_syscall & \$49 ;
-  assign \$51  = csr == 4'h8;
-  assign \$52  = csr == 4'h9;
-  assign \$53  = \$51  | \$52 ;
-  assign \$54  = is_jmp_csr & \$53 ;
-  assign \$55  = | inst[14:12];
-  assign \$56  = \$54  & \$55 ;
-  assign \$57  = csr == 4'h8;
-  assign \$58  = ~ in_interrupt;
-  assign \$59  = in_syscall & \$58 ;
-  assign \$60  = ~ \$59 ;
-  assign \$61  = \$57  & \$60 ;
-  assign \$62  = csr == 4'h9;
-  assign \$63  = ~ in_interrupt;
-  assign \$64  = \$62  & \$63 ;
-  assign \$65  = \$61  | \$64 ;
-  assign \$66  = is_jmp_csr & \$65 ;
-  assign \$67  = is_syscall & pc_sum[16];
-  assign \$68  = inst[3:0] == 4'he;
-  assign \$69  = \$68  & pc_sum[16];
+  assign \$28  = pause & \$27 ;
+  assign \$29  = ~ fetch_busy;
+  assign \$30  = take_interrupt & \$29 ;
+  assign \$31  = pc == 16'hffff;
+  assign \$32  = pc + 1'h1;
+  assign \$33  = ! inst[3:0];
+  assign \$34  = \$33  ? inst[7:4] : inst[11:8];
+  assign \$35  = inst[11:8] + 1'h1;
+  assign \$36  = ! inst[3:0];
+  assign \$37  = ~ is_syscall;
+  assign \$38  = \$36  & \$37 ;
+  assign \$39  = inst[3:0] == 4'hc;
+  assign \$40  = ~ csr_user_readable;
+  assign \$41  = \$39  & \$40 ;
+  assign \$42  = \$38  | \$41 ;
+  assign \$43  = inst[3:0] == 4'hd;
+  assign \$44  = ~ csr_user_writable;
+  assign \$45  = \$43  & \$44 ;
+  assign \$46  = \$42  | \$45 ;
+  assign \$47  = ~ csr_user_readable;
+  assign \$48  = is_jmp_csr & \$47 ;
+  assign \$49  = \$46  | \$48 ;
+  assign \$50  = user_mode & \$49 ;
+  assign \$51  = in_syscall | in_interrupt;
+  assign \$52  = is_syscall & \$51 ;
+  assign \$53  = csr == 4'h8;
+  assign \$54  = csr == 4'h9;
+  assign \$55  = \$53  | \$54 ;
+  assign \$56  = is_jmp_csr & \$55 ;
+  assign \$57  = | inst[14:12];
+  assign \$58  = \$56  & \$57 ;
+  assign \$59  = csr == 4'h8;
+  assign \$60  = ~ in_interrupt;
+  assign \$61  = in_syscall & \$60 ;
+  assign \$62  = ~ \$61 ;
+  assign \$63  = \$59  & \$62 ;
+  assign \$64  = csr == 4'h9;
+  assign \$65  = ~ in_interrupt;
+  assign \$66  = \$64  & \$65 ;
+  assign \$67  = \$63  | \$66 ;
+  assign \$68  = is_jmp_csr & \$67 ;
+  assign \$69  = is_syscall & pc_sum[16];
   assign \$70  = inst[3:0] == 4'he;
-  assign \$71  = csr == 4'h8;
-  assign \$72  = csr == 4'h9;
-  assign \$73  = ~ int_sync[2];
-  assign \$74  = int_sync[1] & \$73 ;
-  assign \$77  = \$74  & \$76 ;
-  assign \$78  = fsm_state == 5'h14;
-  assign \$79  = ~ \$78 ;
-  assign \$80  = \$77  & \$79 ;
-  assign \$81  = vector_sel == 2'h2;
-  assign \$82  = vector_sel == 2'h2;
-  assign \$83  = ~ fetch_busy;
-  assign \$84  = take_interrupt & \$83 ;
-  assign \$85  = pc == 16'hffff;
-  assign \$86  = ! inst[3:0];
-  assign \$87  = ~ is_syscall;
-  assign \$88  = \$86  & \$87 ;
-  assign \$89  = inst[3:0] == 4'hc;
-  assign \$90  = ~ csr_user_readable;
-  assign \$91  = \$89  & \$90 ;
-  assign \$92  = \$88  | \$91 ;
-  assign \$93  = inst[3:0] == 4'hd;
-  assign \$94  = ~ csr_user_writable;
+  assign \$71  = \$70  & pc_sum[16];
+  assign \$72  = inst[3:0] == 4'he;
+  assign \$73  = csr == 4'h8;
+  assign \$74  = csr == 4'h9;
+  assign \$75  = ~ int_sync[2];
+  assign \$76  = int_sync[1] & \$75 ;
+  assign \$79  = \$76  & \$78 ;
+  assign \$80  = fsm_state == 5'h14;
+  assign \$81  = ~ \$80 ;
+  assign \$82  = \$79  & \$81 ;
+  assign \$83  = vector_sel == 2'h2;
+  assign \$84  = vector_sel == 2'h2;
+  assign \$85  = ~ fetch_busy;
+  assign \$86  = pause & \$85 ;
+  assign \$87  = ~ fetch_busy;
+  assign \$88  = take_interrupt & \$87 ;
+  assign \$89  = pc == 16'hffff;
+  assign \$90  = ! inst[3:0];
+  assign \$91  = ~ is_syscall;
+  assign \$92  = \$90  & \$91 ;
+  assign \$93  = inst[3:0] == 4'hc;
+  assign \$94  = ~ csr_user_readable;
   assign \$95  = \$93  & \$94 ;
   assign \$96  = \$92  | \$95 ;
-  assign \$97  = ~ csr_user_readable;
-  assign \$98  = is_jmp_csr & \$97 ;
-  assign \$99  = \$96  | \$98 ;
-  assign \$100  = user_mode & \$99 ;
-  assign \$101  = in_syscall | in_interrupt;
-  assign \$102  = is_syscall & \$101 ;
-  assign \$103  = csr == 4'h8;
-  assign \$104  = csr == 4'h9;
-  assign \$105  = \$103  | \$104 ;
-  assign \$106  = is_jmp_csr & \$105 ;
-  assign \$107  = | inst[14:12];
-  assign \$108  = \$106  & \$107 ;
-  assign \$109  = csr == 4'h8;
-  assign \$110  = ~ in_interrupt;
-  assign \$111  = in_syscall & \$110 ;
-  assign \$112  = ~ \$111 ;
-  assign \$113  = \$109  & \$112 ;
-  assign \$114  = csr == 4'h9;
-  assign \$115  = ~ in_interrupt;
-  assign \$116  = \$114  & \$115 ;
-  assign \$117  = \$113  | \$116 ;
-  assign \$118  = is_jmp_csr & \$117 ;
-  assign \$119  = is_syscall & pc_sum[16];
-  assign \$120  = inst[3:0] == 4'he;
-  assign \$121  = \$120  & pc_sum[16];
-  assign \$122  = csr == 4'h8;
-  assign \$123  = csr == 4'h9;
+  assign \$97  = inst[3:0] == 4'hd;
+  assign \$98  = ~ csr_user_writable;
+  assign \$99  = \$97  & \$98 ;
+  assign \$100  = \$96  | \$99 ;
+  assign \$101  = ~ csr_user_readable;
+  assign \$102  = is_jmp_csr & \$101 ;
+  assign \$103  = \$100  | \$102 ;
+  assign \$104  = user_mode & \$103 ;
+  assign \$105  = in_syscall | in_interrupt;
+  assign \$106  = is_syscall & \$105 ;
+  assign \$107  = csr == 4'h8;
+  assign \$108  = csr == 4'h9;
+  assign \$109  = \$107  | \$108 ;
+  assign \$110  = is_jmp_csr & \$109 ;
+  assign \$111  = | inst[14:12];
+  assign \$112  = \$110  & \$111 ;
+  assign \$113  = csr == 4'h8;
+  assign \$114  = ~ in_interrupt;
+  assign \$115  = in_syscall & \$114 ;
+  assign \$116  = ~ \$115 ;
+  assign \$117  = \$113  & \$116 ;
+  assign \$118  = csr == 4'h9;
+  assign \$119  = ~ in_interrupt;
+  assign \$120  = \$118  & \$119 ;
+  assign \$121  = \$117  | \$120 ;
+  assign \$122  = is_jmp_csr & \$121 ;
+  assign \$123  = is_syscall & pc_sum[16];
+  assign \$124  = inst[3:0] == 4'he;
+  assign \$125  = \$124  & pc_sum[16];
+  assign \$126  = csr == 4'h8;
+  assign \$127  = csr == 4'h9;
+  assign \$128  = ~ pause;
   always @(posedge clk)
-    int_sync <= \$124 ;
+    int_sync <= \$129 ;
   always @(posedge clk)
-    pend_ir <= \$125 ;
+    pend_ir <= \$130 ;
   always @(posedge clk)
-    \pend_ir$40  <= \$126 ;
+    \pend_ir$40  <= \$131 ;
   always @(posedge clk)
-    fsm_state <= \$127 ;
+    fsm_state <= \$132 ;
   always @(posedge clk)
-    vector_sel <= \$128 ;
+    vector_sel <= \$133 ;
   always @(posedge clk)
-    inst <= \$129 ;
+    inst <= \$134 ;
   always @(posedge clk)
-    fetch_busy <= \$130 ;
+    fetch_busy <= \$135 ;
   always @(posedge clk)
-    addr_buf <= \$131 ;
+    addr_buf <= \$136 ;
   always @(posedge clk)
-    addr_fault_buf <= \$132 ;
+    addr_fault_buf <= \$137 ;
   always @(posedge clk)
-    pc <= \$133 ;
+    pc <= \$138 ;
   always @(posedge clk)
-    data_buf <= \$134 ;
+    data_buf <= \$139 ;
   \tt_um_jonathanuhler_misa.misa_core.alu_unit  alu_unit (
     .a(a),
     .alu_op(inst[3:0]),
     .b(b),
-    .c(\c$88 ),
+    .c(\c$89 ),
     .cin(flags_data[1]),
-    .v(\v$90 ),
+    .v(\v$91 ),
     .y(y),
-    .z(\z$87 )
+    .z(\z$88 )
   );
   \tt_um_jonathanuhler_misa.misa_core.cmp_unit  cmp_unit (
     .cmp_flag(inst[14:12]),
-    .\port$859$0 (flags_data),
+    .\port$869$0 (flags_data),
     .true(true)
   );
   \tt_um_jonathanuhler_misa.misa_core.csr_reg_file  csr_reg_file (
@@ -777,8 +797,8 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
     .flags(flags_data),
     .mpu_caps(mpu_caps),
     .pend_ir(\pend_ir$40 ),
-    .\port$873$0 (\$135 ),
-    .\port$873$3 (\$136 ),
+    .\port$883$0 (\$140 ),
+    .\port$883$3 (\$141 ),
     .query_addr(mpu_query_addr),
     .read_csr_reg(read_csr_reg),
     .read_data(read_data),
@@ -809,8 +829,8 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
     .read_gp_reg_a(read_gp_reg_a),
     .read_gp_reg_b(read_gp_reg_b),
     .rst(rst),
-    .write_data(\write_data$84 ),
-    .write_enable(\write_enable$86 ),
+    .write_data(\write_data$85 ),
+    .write_enable(\write_enable$87 ),
     .write_gp_reg(write_gp_reg)
   );
   always @* begin
@@ -854,7 +874,7 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
       5'h02:
           mpu_query_addr = pc;
       5'h03:
-          mpu_query_addr = \$30 [15:0];
+          mpu_query_addr = \$32 [15:0];
       5'h04:
           /* empty */;
       5'h05:
@@ -970,15 +990,15 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
       5'h0f:
           if (true) begin
             (* full_case = 1 *)
-            if (\$69 ) begin
+            if (\$71 ) begin
             end else begin
-              if (\$70 ) begin
+              if (\$72 ) begin
                 write_csr_reg = 4'h2;
               end
             end
           end
       5'h10:
-          if (\$71 ) begin
+          if (\$73 ) begin
             write_csr_reg = 4'hf;
           end
       5'h11:
@@ -1011,7 +1031,7 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
     casez (fsm_state)
       5'h00:
           if (\$25 ) begin
-            write_data = { \$136 , \pend_ir$40 , \$135 [1], 1'h0 };
+            write_data = { \$141 , \pend_ir$40 , \$140 [1], 1'h0 };
           end
       5'h01:
           (* full_case = 1 *)
@@ -1030,7 +1050,7 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
       5'h04:
           /* empty */;
       5'h05:
-          write_data = { 12'h000, \v$90 , y[7], \c$88 , \z$87  };
+          write_data = { 12'h000, \v$91 , y[7], \c$89 , \z$88  };
       5'h06:
           /* empty */;
       5'h07:
@@ -1062,21 +1082,21 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
       5'h0f:
           if (true) begin
             (* full_case = 1 *)
-            if (\$69 ) begin
+            if (\$71 ) begin
             end else begin
-              if (\$70 ) begin
+              if (\$72 ) begin
                 write_data = pc_sum[15:0];
               end
             end
           end
       5'h10:
-          if (\$71 ) begin
-            write_data = { 1'h0, \$136 [11:0], \pend_ir$40 , \$135 [1], \$136 [11] };
+          if (\$73 ) begin
+            write_data = { 1'h0, \$141 [11:0], \pend_ir$40 , \$140 [1], \$141 [11] };
           end
       5'h11:
-          write_data = { 12'h000, \$136 [8:5] };
+          write_data = { 12'h000, \$141 [8:5] };
       5'h12:
-          write_data = { \$136 [12:11], 1'h0, \$136 [9:0], \pend_ir$40 , \$135 [1], \$136 [9] };
+          write_data = { \$141 [12:11], 1'h0, \$141 [9:0], \pend_ir$40 , \$140 [1], \$141 [9] };
       5'h13:
           write_data = { a, 8'h01 };
       5'h14:
@@ -1091,9 +1111,9 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
       5'h16:
           casez (vector_sel)
             2'h1:
-                write_data = { 1'h1, \$135 [0], \$136 [10:0], \pend_ir$40 , \$135 [1], 1'h0 };
+                write_data = { 1'h1, \$140 [0], \$141 [10:0], \pend_ir$40 , \$140 [1], 1'h0 };
             2'h0:
-                write_data = { \$136 [12:11], 1'h1, \$135 [0], flags_data, \$136 [4:0], \pend_ir$40 , \$135 [1], 1'h0 };
+                write_data = { \$141 [12:11], 1'h1, \$140 [0], flags_data, \$141 [4:0], \pend_ir$40 , \$140 [1], 1'h0 };
           endcase
     endcase
   end
@@ -1154,15 +1174,15 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
       5'h0f:
           if (true) begin
             (* full_case = 1 *)
-            if (\$69 ) begin
+            if (\$71 ) begin
             end else begin
-              if (\$70 ) begin
+              if (\$72 ) begin
                 write_enable = 1'h1;
               end
             end
           end
       5'h10:
-          if (\$71 ) begin
+          if (\$73 ) begin
             write_enable = 1'h1;
           end
       5'h11:
@@ -1203,7 +1223,8 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
           end
       5'h02:
           if (\$28 ) begin
-          end else if (\$29 ) begin
+          end else if (\$30 ) begin
+          end else if (\$31 ) begin
             trap_cause_data = 16'h000a;
           end else if (access_denied) begin
             trap_cause_data = access_cause;
@@ -1216,14 +1237,14 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
           (* full_case = 1 *)
           if (is_illegal) begin
             trap_cause_data = 16'h0009;
-          end else if (\$48 ) begin
-            trap_cause_data = 16'h0011;
           end else if (\$50 ) begin
-            trap_cause_data = { 6'h00, \$136 [10], \$136 [12], 8'h13 };
-          end else if (\$56 ) begin
+            trap_cause_data = 16'h0011;
+          end else if (\$52 ) begin
+            trap_cause_data = { 6'h00, \$141 [10], \$141 [12], 8'h13 };
+          end else if (\$58 ) begin
             trap_cause_data = { csr, 1'h0, inst[14:12], 8'h0b };
-          end else if (\$66 ) begin
-            trap_cause_data = { csr, 2'h0, \$136 [10], \$136 [12], 8'h03 };
+          end else if (\$68 ) begin
+            trap_cause_data = { csr, 2'h0, \$141 [10], \$141 [12], 8'h03 };
           end else begin
             (* full_case = 1 *)
             casez (inst[3:0])
@@ -1242,7 +1263,7 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
               4'he, 4'hf:
                   /* empty */;
               4'h0:
-                  if (\$67 ) begin
+                  if (\$69 ) begin
                     trap_cause_data = 16'h1002;
                   end else if (is_syscall) begin
                     trap_cause_data = { a, 8'h01 };
@@ -1324,7 +1345,7 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
       5'h0f:
           (* full_case = 1 *)
           if (true) begin
-            if (\$69 ) begin
+            if (\$71 ) begin
               trap_cause_data = 16'h1002;
             end
           end else begin
@@ -1334,8 +1355,8 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
           end
       5'h10:
           (* full_case = 1 *)
-          if (\$71 ) begin
-          end else if (\$72 ) begin
+          if (\$73 ) begin
+          end else if (\$74 ) begin
           end else if (true) begin
           end else begin
             if (pc_sum[16]) begin
@@ -1358,7 +1379,8 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
           end
       5'h02:
           if (\$28 ) begin
-          end else if (\$29 ) begin
+          end else if (\$30 ) begin
+          end else if (\$31 ) begin
             trap_cause_enable = 1'h1;
           end else if (access_denied) begin
             trap_cause_enable = 1'h1;
@@ -1371,13 +1393,13 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
           (* full_case = 1 *)
           if (is_illegal) begin
             trap_cause_enable = 1'h1;
-          end else if (\$48 ) begin
-            trap_cause_enable = 1'h1;
           end else if (\$50 ) begin
             trap_cause_enable = 1'h1;
-          end else if (\$56 ) begin
+          end else if (\$52 ) begin
             trap_cause_enable = 1'h1;
-          end else if (\$66 ) begin
+          end else if (\$58 ) begin
+            trap_cause_enable = 1'h1;
+          end else if (\$68 ) begin
             trap_cause_enable = 1'h1;
           end else begin
             (* full_case = 1 *)
@@ -1397,7 +1419,7 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
               4'he, 4'hf:
                   /* empty */;
               4'h0:
-                  if (\$67 ) begin
+                  if (\$69 ) begin
                     trap_cause_enable = 1'h1;
                   end else if (is_syscall) begin
                     trap_cause_enable = 1'h1;
@@ -1479,7 +1501,7 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
       5'h0f:
           (* full_case = 1 *)
           if (true) begin
-            if (\$69 ) begin
+            if (\$71 ) begin
               trap_cause_enable = 1'h1;
             end
           end else begin
@@ -1489,8 +1511,8 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
           end
       5'h10:
           (* full_case = 1 *)
-          if (\$71 ) begin
-          end else if (\$72 ) begin
+          if (\$73 ) begin
+          end else if (\$74 ) begin
           end else if (true) begin
           end else begin
             if (pc_sum[16]) begin
@@ -1513,7 +1535,8 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
           end
       5'h02:
           if (\$28 ) begin
-          end else if (\$29 ) begin
+          end else if (\$30 ) begin
+          end else if (\$31 ) begin
             trap_fault_data = pc;
           end else if (access_denied) begin
             trap_fault_data = pc;
@@ -1526,13 +1549,13 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
           (* full_case = 1 *)
           if (is_illegal) begin
             trap_fault_data = pc;
-          end else if (\$48 ) begin
-            trap_fault_data = pc;
           end else if (\$50 ) begin
             trap_fault_data = pc;
-          end else if (\$56 ) begin
+          end else if (\$52 ) begin
             trap_fault_data = pc;
-          end else if (\$66 ) begin
+          end else if (\$58 ) begin
+            trap_fault_data = pc;
+          end else if (\$68 ) begin
             trap_fault_data = pc;
           end else begin
             (* full_case = 1 *)
@@ -1552,7 +1575,7 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
               4'he, 4'hf:
                   /* empty */;
               4'h0:
-                  if (\$67 ) begin
+                  if (\$69 ) begin
                     trap_fault_data = pc;
                   end
             endcase
@@ -1632,7 +1655,7 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
       5'h0f:
           (* full_case = 1 *)
           if (true) begin
-            if (\$69 ) begin
+            if (\$71 ) begin
               trap_fault_data = pc;
             end
           end else begin
@@ -1642,8 +1665,8 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
           end
       5'h10:
           (* full_case = 1 *)
-          if (\$71 ) begin
-          end else if (\$72 ) begin
+          if (\$73 ) begin
+          end else if (\$74 ) begin
           end else if (true) begin
           end else begin
             if (pc_sum[16]) begin
@@ -1666,7 +1689,8 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
           end
       5'h02:
           if (\$28 ) begin
-          end else if (\$29 ) begin
+          end else if (\$30 ) begin
+          end else if (\$31 ) begin
             trap_fault_enable = 1'h1;
           end else if (access_denied) begin
             trap_fault_enable = 1'h1;
@@ -1679,13 +1703,13 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
           (* full_case = 1 *)
           if (is_illegal) begin
             trap_fault_enable = 1'h1;
-          end else if (\$48 ) begin
-            trap_fault_enable = 1'h1;
           end else if (\$50 ) begin
             trap_fault_enable = 1'h1;
-          end else if (\$56 ) begin
+          end else if (\$52 ) begin
             trap_fault_enable = 1'h1;
-          end else if (\$66 ) begin
+          end else if (\$58 ) begin
+            trap_fault_enable = 1'h1;
+          end else if (\$68 ) begin
             trap_fault_enable = 1'h1;
           end else begin
             (* full_case = 1 *)
@@ -1705,7 +1729,7 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
               4'he, 4'hf:
                   /* empty */;
               4'h0:
-                  if (\$67 ) begin
+                  if (\$69 ) begin
                     trap_fault_enable = 1'h1;
                   end
             endcase
@@ -1785,7 +1809,7 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
       5'h0f:
           (* full_case = 1 *)
           if (true) begin
-            if (\$69 ) begin
+            if (\$71 ) begin
               trap_fault_enable = 1'h1;
             end
           end else begin
@@ -1795,8 +1819,8 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
           end
       5'h10:
           (* full_case = 1 *)
-          if (\$71 ) begin
-          end else if (\$72 ) begin
+          if (\$73 ) begin
+          end else if (\$74 ) begin
           end else if (true) begin
           end else begin
             if (pc_sum[16]) begin
@@ -1824,7 +1848,8 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
       5'h02:
           (* full_case = 1 *)
           if (\$28 ) begin
-          end else if (\$29 ) begin
+          end else if (\$30 ) begin
+          end else if (\$31 ) begin
           end else if (access_denied) begin
           end else begin
             mem_request = 1'h1;
@@ -1886,7 +1911,7 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
       5'h03:
           /* empty */;
       5'h04:
-          read_gp_reg_a = \$32 ;
+          read_gp_reg_a = \$34 ;
       5'h05:
           read_gp_reg_a = inst[11:8];
       5'h06:
@@ -1932,7 +1957,7 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
       5'h03:
           /* empty */;
       5'h04:
-          read_gp_reg_b = \$33 [3:0];
+          read_gp_reg_b = \$35 [3:0];
       5'h05:
           read_gp_reg_b = inst[15:12];
       5'h06:
@@ -1968,8 +1993,9 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
       5'h02:
           (* full_case = 1 *)
           if (\$28 ) begin
+          end else if (\$30 ) begin
             boundary_data = 1'h1;
-          end else if (\$29 ) begin
+          end else if (\$31 ) begin
             boundary_data = 1'h1;
           end else if (access_denied) begin
             boundary_data = 1'h1;
@@ -1991,8 +2017,9 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
       5'h02:
           (* full_case = 1 *)
           if (\$28 ) begin
+          end else if (\$30 ) begin
             interrupt_taken = 1'h1;
-          end else if (\$29 ) begin
+          end else if (\$31 ) begin
           end else if (access_denied) begin
           end else begin
             if (mem_ready) begin
@@ -2063,7 +2090,7 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
   end
   always @* begin
     if (\$auto$verilog_backend.cc:2542:dump_module$2 ) begin end
-    \write_data$84  = 8'h00;
+    \write_data$85  = 8'h00;
     casez (fsm_state)
       5'h00:
           /* empty */;
@@ -2076,16 +2103,16 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
       5'h04:
           /* empty */;
       5'h05:
-          \write_data$84  = y;
+          \write_data$85  = y;
       5'h06:
-          \write_data$84  = inst[15:8];
+          \write_data$85  = inst[15:8];
       5'h07:
           (* full_case = 1 *)
           if (addr_fault_buf) begin
           end else if (access_denied) begin
           end else begin
             if (mem_ready) begin
-              \write_data$84  = mem_read_data;
+              \write_data$85  = mem_read_data;
             end
           end
       5'h08:
@@ -2094,7 +2121,7 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
           end else if (access_denied) begin
           end else begin
             if (mem_ready) begin
-              \write_data$84  = mem_read_data;
+              \write_data$85  = mem_read_data;
             end
           end
       5'h09:
@@ -2104,9 +2131,9 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
       5'h0b:
           /* empty */;
       5'h0c:
-          \write_data$84  = read_data[15:8];
+          \write_data$85  = read_data[15:8];
       5'h0d:
-          \write_data$84  = read_data[7:0];
+          \write_data$85  = read_data[7:0];
       5'h0e:
           /* empty */;
       5'h0f:
@@ -2114,14 +2141,14 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
       5'h10:
           /* empty */;
       5'h11:
-          \write_data$84  = read_data[15:8];
+          \write_data$85  = read_data[15:8];
       5'h12:
-          \write_data$84  = read_data[7:0];
+          \write_data$85  = read_data[7:0];
     endcase
   end
   always @* begin
     if (\$auto$verilog_backend.cc:2542:dump_module$2 ) begin end
-    \write_enable$86  = 1'h0;
+    \write_enable$87  = 1'h0;
     casez (fsm_state)
       5'h00:
           /* empty */;
@@ -2134,16 +2161,16 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
       5'h04:
           /* empty */;
       5'h05:
-          \write_enable$86  = 1'h1;
+          \write_enable$87  = 1'h1;
       5'h06:
-          \write_enable$86  = 1'h1;
+          \write_enable$87  = 1'h1;
       5'h07:
           (* full_case = 1 *)
           if (addr_fault_buf) begin
           end else if (access_denied) begin
           end else begin
             if (mem_ready) begin
-              \write_enable$86  = 1'h1;
+              \write_enable$87  = 1'h1;
             end
           end
       5'h08:
@@ -2152,7 +2179,7 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
           end else if (access_denied) begin
           end else begin
             if (mem_ready) begin
-              \write_enable$86  = 1'h1;
+              \write_enable$87  = 1'h1;
             end
           end
       5'h09:
@@ -2162,9 +2189,9 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
       5'h0b:
           /* empty */;
       5'h0c:
-          \write_enable$86  = 1'h1;
+          \write_enable$87  = 1'h1;
       5'h0d:
-          \write_enable$86  = 1'h1;
+          \write_enable$87  = 1'h1;
       5'h0e:
           /* empty */;
       5'h0f:
@@ -2172,9 +2199,9 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
       5'h10:
           /* empty */;
       5'h11:
-          \write_enable$86  = 1'h1;
+          \write_enable$87  = 1'h1;
       5'h12:
-          \write_enable$86  = 1'h1;
+          \write_enable$87  = 1'h1;
     endcase
   end
   always @* begin
@@ -2303,541 +2330,550 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
   end
   always @* begin
     if (\$auto$verilog_backend.cc:2542:dump_module$2 ) begin end
-    \$124  = { int_sync[1:0], interrupt };
+    \$129  = { int_sync[1:0], interrupt };
     if (rst) begin
-      \$124  = 3'h7;
+      \$129  = 3'h7;
     end
   end
   always @* begin
     if (\$auto$verilog_backend.cc:2542:dump_module$2 ) begin end
-    \$125  = pend_ir;
-    if (\$80 ) begin
-      \$125  = 1'h1;
+    \$130  = pend_ir;
+    if (\$82 ) begin
+      \$130  = 1'h1;
     end else if (interrupt_taken) begin
-      \$125  = 1'h0;
+      \$130  = 1'h0;
     end
-    if (rst) begin
-      \$125  = 1'h0;
-    end
-  end
-  always @* begin
-    if (\$auto$verilog_backend.cc:2542:dump_module$2 ) begin end
-    \$126  = \pend_ir$40 ;
-    if (boundary_data) begin
-      \$126  = pend_ir;
-    end
-    if (rst) begin
-      \$126  = 1'h0;
-    end
-  end
-  always @* begin
-    if (\$auto$verilog_backend.cc:2542:dump_module$2 ) begin end
-    \$127  = fsm_state;
-    casez (fsm_state)
-      5'h00:
-          (* full_case = 1 *)
-          if (access_denied) begin
-            (* full_case = 1 *)
-            if (\$81 ) begin
-              \$127  = 5'h14;
-            end else begin
-              \$127  = 5'h00;
-            end
-          end else begin
-            if (mem_ready) begin
-              \$127  = 5'h01;
-            end
-          end
-      5'h01:
-          (* full_case = 1 *)
-          if (access_denied) begin
-            (* full_case = 1 *)
-            if (\$82 ) begin
-              \$127  = 5'h14;
-            end else begin
-              \$127  = 5'h00;
-            end
-          end else begin
-            if (mem_ready) begin
-              \$127  = 5'h15;
-            end
-          end
-      5'h02:
-          (* full_case = 1 *)
-          if (\$84 ) begin
-            \$127  = 5'h00;
-          end else if (\$85 ) begin
-            \$127  = 5'h00;
-          end else if (access_denied) begin
-            \$127  = 5'h00;
-          end else begin
-            if (mem_ready) begin
-              (* full_case = 1 *)
-              if (take_interrupt) begin
-                \$127  = 5'h00;
-              end else begin
-                \$127  = 5'h03;
-              end
-            end
-          end
-      5'h03:
-          (* full_case = 1 *)
-          if (access_denied) begin
-            \$127  = 5'h00;
-          end else begin
-            if (mem_ready) begin
-              \$127  = 5'h04;
-            end
-          end
-      5'h04:
-          (* full_case = 1 *)
-          if (is_illegal) begin
-            \$127  = 5'h00;
-          end else if (\$100 ) begin
-            \$127  = 5'h00;
-          end else if (\$102 ) begin
-            \$127  = 5'h00;
-          end else if (\$108 ) begin
-            \$127  = 5'h00;
-          end else if (\$118 ) begin
-            \$127  = 5'h00;
-          end else begin
-            (* full_case = 1 *)
-            casez (inst[3:0])
-              4'h1, 4'h2, 4'h3, 4'h4, 4'h5, 4'h6, 4'h7, 4'h8:
-                  \$127  = 5'h05;
-              4'h9:
-                  \$127  = 5'h06;
-              4'ha:
-                  (* full_case = 1 *)
-                  if (stack_variant) begin
-                    \$127  = 5'h08;
-                  end else begin
-                    \$127  = 5'h07;
-                  end
-              4'hb:
-                  (* full_case = 1 *)
-                  if (stack_variant) begin
-                    \$127  = 5'h0b;
-                  end else begin
-                    \$127  = 5'h09;
-                  end
-              4'hc:
-                  \$127  = 5'h0c;
-              4'hd:
-                  \$127  = 5'h0e;
-              4'he, 4'hf:
-                  (* full_case = 1 *)
-                  if (is_jmp_csr) begin
-                    \$127  = 5'h10;
-                  end else begin
-                    \$127  = 5'h0f;
-                  end
-              4'h0:
-                  (* full_case = 1 *)
-                  if (\$119 ) begin
-                    \$127  = 5'h00;
-                  end else if (is_syscall) begin
-                    \$127  = 5'h00;
-                  end else begin
-                    \$127  = 5'h13;
-                  end
-            endcase
-          end
-      5'h05:
-          (* full_case = 1 *)
-          if (pc_sum[16]) begin
-            \$127  = 5'h00;
-          end else begin
-            \$127  = 5'h02;
-          end
-      5'h06:
-          (* full_case = 1 *)
-          if (pc_sum[16]) begin
-            \$127  = 5'h00;
-          end else begin
-            \$127  = 5'h02;
-          end
-      5'h07:
-          (* full_case = 1 *)
-          if (addr_fault_buf) begin
-            \$127  = 5'h00;
-          end else if (access_denied) begin
-            \$127  = 5'h00;
-          end else begin
-            if (mem_ready) begin
-              (* full_case = 1 *)
-              if (pc_sum[16]) begin
-                \$127  = 5'h00;
-              end else begin
-                \$127  = 5'h02;
-              end
-            end
-          end
-      5'h08:
-          (* full_case = 1 *)
-          if (addr_fault_buf) begin
-            \$127  = 5'h00;
-          end else if (access_denied) begin
-            \$127  = 5'h00;
-          end else begin
-            if (mem_ready) begin
-              (* full_case = 1 *)
-              if (pc_sum[16]) begin
-                \$127  = 5'h00;
-              end else begin
-                \$127  = 5'h02;
-              end
-            end
-          end
-      5'h09:
-          \$127  = 5'h0a;
-      5'h0a:
-          (* full_case = 1 *)
-          if (addr_fault_buf) begin
-            \$127  = 5'h00;
-          end else if (access_denied) begin
-            \$127  = 5'h00;
-          end else begin
-            if (mem_ready) begin
-              (* full_case = 1 *)
-              if (pc_sum[16]) begin
-                \$127  = 5'h00;
-              end else begin
-                \$127  = 5'h02;
-              end
-            end
-          end
-      5'h0b:
-          (* full_case = 1 *)
-          if (addr_fault_buf) begin
-            \$127  = 5'h00;
-          end else if (access_denied) begin
-            \$127  = 5'h00;
-          end else begin
-            if (mem_ready) begin
-              (* full_case = 1 *)
-              if (pc_sum[16]) begin
-                \$127  = 5'h00;
-              end else begin
-                \$127  = 5'h02;
-              end
-            end
-          end
-      5'h0c:
-          \$127  = 5'h0d;
-      5'h0d:
-          (* full_case = 1 *)
-          if (pc_sum[16]) begin
-            \$127  = 5'h00;
-          end else begin
-            \$127  = 5'h02;
-          end
-      5'h0e:
-          (* full_case = 1 *)
-          if (pc_sum[16]) begin
-            \$127  = 5'h00;
-          end else begin
-            \$127  = 5'h02;
-          end
-      5'h0f:
-          (* full_case = 1 *)
-          if (true) begin
-            (* full_case = 1 *)
-            if (\$121 ) begin
-              \$127  = 5'h00;
-            end else begin
-              \$127  = 5'h02;
-            end
-          end else begin
-            (* full_case = 1 *)
-            if (pc_sum[16]) begin
-              \$127  = 5'h00;
-            end else begin
-              \$127  = 5'h02;
-            end
-          end
-      5'h10:
-          (* full_case = 1 *)
-          if (\$122 ) begin
-            \$127  = 5'h02;
-          end else if (\$123 ) begin
-            \$127  = 5'h11;
-          end else if (true) begin
-            \$127  = 5'h02;
-          end else begin
-            (* full_case = 1 *)
-            if (pc_sum[16]) begin
-              \$127  = 5'h00;
-            end else begin
-              \$127  = 5'h02;
-            end
-          end
-      5'h11:
-          \$127  = 5'h12;
-      5'h12:
-          \$127  = 5'h02;
-      5'h13:
-          \$127  = 5'h14;
-      5'h14:
-          \$127  = 5'h14;
-      5'h15:
-          \$127  = 5'h16;
-      5'h16:
-          \$127  = 5'h02;
-    endcase
-    if (rst) begin
-      \$127  = 5'h00;
-    end
-  end
-  always @* begin
-    if (\$auto$verilog_backend.cc:2542:dump_module$2 ) begin end
-    \$128  = vector_sel;
-    casez (fsm_state)
-      5'h00:
-          if (access_denied) begin
-            (* full_case = 1 *)
-            if (\$81 ) begin
-            end else begin
-              \$128  = 2'h2;
-            end
-          end
-      5'h01:
-          if (access_denied) begin
-            (* full_case = 1 *)
-            if (\$82 ) begin
-            end else begin
-              \$128  = 2'h2;
-            end
-          end
-      5'h02:
-          (* full_case = 1 *)
-          if (\$84 ) begin
-            \$128  = 2'h0;
-          end else if (\$85 ) begin
-            \$128  = 2'h2;
-          end else if (access_denied) begin
-            \$128  = 2'h2;
-          end else begin
-            if (mem_ready) begin
-              if (take_interrupt) begin
-                \$128  = 2'h0;
-              end
-            end
-          end
-      5'h03:
-          if (access_denied) begin
-            \$128  = 2'h2;
-          end
-      5'h04:
-          (* full_case = 1 *)
-          if (is_illegal) begin
-            \$128  = 2'h2;
-          end else if (\$100 ) begin
-            \$128  = 2'h2;
-          end else if (\$102 ) begin
-            \$128  = 2'h2;
-          end else if (\$108 ) begin
-            \$128  = 2'h2;
-          end else if (\$118 ) begin
-            \$128  = 2'h2;
-          end else begin
-            (* full_case = 1 *)
-            casez (inst[3:0])
-              4'h1, 4'h2, 4'h3, 4'h4, 4'h5, 4'h6, 4'h7, 4'h8:
-                  /* empty */;
-              4'h9:
-                  /* empty */;
-              4'ha:
-                  /* empty */;
-              4'hb:
-                  /* empty */;
-              4'hc:
-                  /* empty */;
-              4'hd:
-                  /* empty */;
-              4'he, 4'hf:
-                  /* empty */;
-              4'h0:
-                  if (\$119 ) begin
-                    \$128  = 2'h2;
-                  end else if (is_syscall) begin
-                    \$128  = 2'h1;
-                  end
-            endcase
-          end
-      5'h05:
-          if (pc_sum[16]) begin
-            \$128  = 2'h2;
-          end
-      5'h06:
-          if (pc_sum[16]) begin
-            \$128  = 2'h2;
-          end
-      5'h07:
-          (* full_case = 1 *)
-          if (addr_fault_buf) begin
-            \$128  = 2'h2;
-          end else if (access_denied) begin
-            \$128  = 2'h2;
-          end else begin
-            if (mem_ready) begin
-              if (pc_sum[16]) begin
-                \$128  = 2'h2;
-              end
-            end
-          end
-      5'h08:
-          (* full_case = 1 *)
-          if (addr_fault_buf) begin
-            \$128  = 2'h2;
-          end else if (access_denied) begin
-            \$128  = 2'h2;
-          end else begin
-            if (mem_ready) begin
-              if (pc_sum[16]) begin
-                \$128  = 2'h2;
-              end
-            end
-          end
-      5'h09:
-          /* empty */;
-      5'h0a:
-          (* full_case = 1 *)
-          if (addr_fault_buf) begin
-            \$128  = 2'h2;
-          end else if (access_denied) begin
-            \$128  = 2'h2;
-          end else begin
-            if (mem_ready) begin
-              if (pc_sum[16]) begin
-                \$128  = 2'h2;
-              end
-            end
-          end
-      5'h0b:
-          (* full_case = 1 *)
-          if (addr_fault_buf) begin
-            \$128  = 2'h2;
-          end else if (access_denied) begin
-            \$128  = 2'h2;
-          end else begin
-            if (mem_ready) begin
-              if (pc_sum[16]) begin
-                \$128  = 2'h2;
-              end
-            end
-          end
-      5'h0c:
-          /* empty */;
-      5'h0d:
-          if (pc_sum[16]) begin
-            \$128  = 2'h2;
-          end
-      5'h0e:
-          if (pc_sum[16]) begin
-            \$128  = 2'h2;
-          end
-      5'h0f:
-          (* full_case = 1 *)
-          if (true) begin
-            if (\$121 ) begin
-              \$128  = 2'h2;
-            end
-          end else begin
-            if (pc_sum[16]) begin
-              \$128  = 2'h2;
-            end
-          end
-      5'h10:
-          (* full_case = 1 *)
-          if (\$122 ) begin
-          end else if (\$123 ) begin
-          end else if (true) begin
-          end else begin
-            if (pc_sum[16]) begin
-              \$128  = 2'h2;
-            end
-          end
-    endcase
-    if (rst) begin
-      \$128  = 2'h3;
-    end
-  end
-  always @* begin
-    if (\$auto$verilog_backend.cc:2542:dump_module$2 ) begin end
-    \$129  = inst;
-    casez (fsm_state)
-      5'h00:
-          (* full_case = 1 *)
-          if (access_denied) begin
-          end else begin
-            if (mem_ready) begin
-              \$129 [7:0] = mem_read_data;
-            end
-          end
-      5'h01:
-          (* full_case = 1 *)
-          if (access_denied) begin
-          end else begin
-            if (mem_ready) begin
-              \$129 [15:8] = mem_read_data;
-            end
-          end
-      5'h02:
-          (* full_case = 1 *)
-          if (\$84 ) begin
-          end else if (\$85 ) begin
-          end else if (access_denied) begin
-          end else begin
-            if (mem_ready) begin
-              (* full_case = 1 *)
-              if (take_interrupt) begin
-              end else begin
-                \$129 [7:0] = mem_read_data;
-              end
-            end
-          end
-      5'h03:
-          (* full_case = 1 *)
-          if (access_denied) begin
-          end else begin
-            if (mem_ready) begin
-              \$129 [15:8] = mem_read_data;
-            end
-          end
-    endcase
-    if (rst) begin
-      \$129  = 16'h0000;
-    end
-  end
-  always @* begin
-    if (\$auto$verilog_backend.cc:2542:dump_module$2 ) begin end
-    \$130  = fetch_busy;
-    casez (fsm_state)
-      5'h00:
-          /* empty */;
-      5'h01:
-          /* empty */;
-      5'h02:
-          (* full_case = 1 *)
-          if (\$84 ) begin
-          end else if (\$85 ) begin
-          end else if (access_denied) begin
-          end else begin
-            \$130  = 1'h1;
-            if (mem_ready) begin
-              \$130  = 1'h0;
-            end
-          end
-    endcase
     if (rst) begin
       \$130  = 1'h0;
     end
   end
   always @* begin
     if (\$auto$verilog_backend.cc:2542:dump_module$2 ) begin end
-    \$131  = addr_buf;
+    \$131  = \pend_ir$40 ;
+    if (boundary_data) begin
+      \$131  = pend_ir;
+    end
+    if (rst) begin
+      \$131  = 1'h0;
+    end
+  end
+  always @* begin
+    if (\$auto$verilog_backend.cc:2542:dump_module$2 ) begin end
+    \$132  = fsm_state;
+    casez (fsm_state)
+      5'h00:
+          (* full_case = 1 *)
+          if (access_denied) begin
+            (* full_case = 1 *)
+            if (\$83 ) begin
+              \$132  = 5'h14;
+            end else begin
+              \$132  = 5'h00;
+            end
+          end else begin
+            if (mem_ready) begin
+              \$132  = 5'h01;
+            end
+          end
+      5'h01:
+          (* full_case = 1 *)
+          if (access_denied) begin
+            (* full_case = 1 *)
+            if (\$84 ) begin
+              \$132  = 5'h14;
+            end else begin
+              \$132  = 5'h00;
+            end
+          end else begin
+            if (mem_ready) begin
+              \$132  = 5'h15;
+            end
+          end
+      5'h02:
+          (* full_case = 1 *)
+          if (\$86 ) begin
+            \$132  = 5'h17;
+          end else if (\$88 ) begin
+            \$132  = 5'h00;
+          end else if (\$89 ) begin
+            \$132  = 5'h00;
+          end else if (access_denied) begin
+            \$132  = 5'h00;
+          end else begin
+            if (mem_ready) begin
+              (* full_case = 1 *)
+              if (take_interrupt) begin
+                \$132  = 5'h00;
+              end else begin
+                \$132  = 5'h03;
+              end
+            end
+          end
+      5'h03:
+          (* full_case = 1 *)
+          if (access_denied) begin
+            \$132  = 5'h00;
+          end else begin
+            if (mem_ready) begin
+              \$132  = 5'h04;
+            end
+          end
+      5'h04:
+          (* full_case = 1 *)
+          if (is_illegal) begin
+            \$132  = 5'h00;
+          end else if (\$104 ) begin
+            \$132  = 5'h00;
+          end else if (\$106 ) begin
+            \$132  = 5'h00;
+          end else if (\$112 ) begin
+            \$132  = 5'h00;
+          end else if (\$122 ) begin
+            \$132  = 5'h00;
+          end else begin
+            (* full_case = 1 *)
+            casez (inst[3:0])
+              4'h1, 4'h2, 4'h3, 4'h4, 4'h5, 4'h6, 4'h7, 4'h8:
+                  \$132  = 5'h05;
+              4'h9:
+                  \$132  = 5'h06;
+              4'ha:
+                  (* full_case = 1 *)
+                  if (stack_variant) begin
+                    \$132  = 5'h08;
+                  end else begin
+                    \$132  = 5'h07;
+                  end
+              4'hb:
+                  (* full_case = 1 *)
+                  if (stack_variant) begin
+                    \$132  = 5'h0b;
+                  end else begin
+                    \$132  = 5'h09;
+                  end
+              4'hc:
+                  \$132  = 5'h0c;
+              4'hd:
+                  \$132  = 5'h0e;
+              4'he, 4'hf:
+                  (* full_case = 1 *)
+                  if (is_jmp_csr) begin
+                    \$132  = 5'h10;
+                  end else begin
+                    \$132  = 5'h0f;
+                  end
+              4'h0:
+                  (* full_case = 1 *)
+                  if (\$123 ) begin
+                    \$132  = 5'h00;
+                  end else if (is_syscall) begin
+                    \$132  = 5'h00;
+                  end else begin
+                    \$132  = 5'h13;
+                  end
+            endcase
+          end
+      5'h05:
+          (* full_case = 1 *)
+          if (pc_sum[16]) begin
+            \$132  = 5'h00;
+          end else begin
+            \$132  = 5'h02;
+          end
+      5'h06:
+          (* full_case = 1 *)
+          if (pc_sum[16]) begin
+            \$132  = 5'h00;
+          end else begin
+            \$132  = 5'h02;
+          end
+      5'h07:
+          (* full_case = 1 *)
+          if (addr_fault_buf) begin
+            \$132  = 5'h00;
+          end else if (access_denied) begin
+            \$132  = 5'h00;
+          end else begin
+            if (mem_ready) begin
+              (* full_case = 1 *)
+              if (pc_sum[16]) begin
+                \$132  = 5'h00;
+              end else begin
+                \$132  = 5'h02;
+              end
+            end
+          end
+      5'h08:
+          (* full_case = 1 *)
+          if (addr_fault_buf) begin
+            \$132  = 5'h00;
+          end else if (access_denied) begin
+            \$132  = 5'h00;
+          end else begin
+            if (mem_ready) begin
+              (* full_case = 1 *)
+              if (pc_sum[16]) begin
+                \$132  = 5'h00;
+              end else begin
+                \$132  = 5'h02;
+              end
+            end
+          end
+      5'h09:
+          \$132  = 5'h0a;
+      5'h0a:
+          (* full_case = 1 *)
+          if (addr_fault_buf) begin
+            \$132  = 5'h00;
+          end else if (access_denied) begin
+            \$132  = 5'h00;
+          end else begin
+            if (mem_ready) begin
+              (* full_case = 1 *)
+              if (pc_sum[16]) begin
+                \$132  = 5'h00;
+              end else begin
+                \$132  = 5'h02;
+              end
+            end
+          end
+      5'h0b:
+          (* full_case = 1 *)
+          if (addr_fault_buf) begin
+            \$132  = 5'h00;
+          end else if (access_denied) begin
+            \$132  = 5'h00;
+          end else begin
+            if (mem_ready) begin
+              (* full_case = 1 *)
+              if (pc_sum[16]) begin
+                \$132  = 5'h00;
+              end else begin
+                \$132  = 5'h02;
+              end
+            end
+          end
+      5'h0c:
+          \$132  = 5'h0d;
+      5'h0d:
+          (* full_case = 1 *)
+          if (pc_sum[16]) begin
+            \$132  = 5'h00;
+          end else begin
+            \$132  = 5'h02;
+          end
+      5'h0e:
+          (* full_case = 1 *)
+          if (pc_sum[16]) begin
+            \$132  = 5'h00;
+          end else begin
+            \$132  = 5'h02;
+          end
+      5'h0f:
+          (* full_case = 1 *)
+          if (true) begin
+            (* full_case = 1 *)
+            if (\$125 ) begin
+              \$132  = 5'h00;
+            end else begin
+              \$132  = 5'h02;
+            end
+          end else begin
+            (* full_case = 1 *)
+            if (pc_sum[16]) begin
+              \$132  = 5'h00;
+            end else begin
+              \$132  = 5'h02;
+            end
+          end
+      5'h10:
+          (* full_case = 1 *)
+          if (\$126 ) begin
+            \$132  = 5'h02;
+          end else if (\$127 ) begin
+            \$132  = 5'h11;
+          end else if (true) begin
+            \$132  = 5'h02;
+          end else begin
+            (* full_case = 1 *)
+            if (pc_sum[16]) begin
+              \$132  = 5'h00;
+            end else begin
+              \$132  = 5'h02;
+            end
+          end
+      5'h11:
+          \$132  = 5'h12;
+      5'h12:
+          \$132  = 5'h02;
+      5'h13:
+          \$132  = 5'h14;
+      5'h14:
+          \$132  = 5'h14;
+      5'h15:
+          \$132  = 5'h16;
+      5'h16:
+          \$132  = 5'h02;
+      5'h17:
+          if (\$128 ) begin
+            \$132  = 5'h02;
+          end
+    endcase
+    if (rst) begin
+      \$132  = 5'h00;
+    end
+  end
+  always @* begin
+    if (\$auto$verilog_backend.cc:2542:dump_module$2 ) begin end
+    \$133  = vector_sel;
+    casez (fsm_state)
+      5'h00:
+          if (access_denied) begin
+            (* full_case = 1 *)
+            if (\$83 ) begin
+            end else begin
+              \$133  = 2'h2;
+            end
+          end
+      5'h01:
+          if (access_denied) begin
+            (* full_case = 1 *)
+            if (\$84 ) begin
+            end else begin
+              \$133  = 2'h2;
+            end
+          end
+      5'h02:
+          (* full_case = 1 *)
+          if (\$86 ) begin
+          end else if (\$88 ) begin
+            \$133  = 2'h0;
+          end else if (\$89 ) begin
+            \$133  = 2'h2;
+          end else if (access_denied) begin
+            \$133  = 2'h2;
+          end else begin
+            if (mem_ready) begin
+              if (take_interrupt) begin
+                \$133  = 2'h0;
+              end
+            end
+          end
+      5'h03:
+          if (access_denied) begin
+            \$133  = 2'h2;
+          end
+      5'h04:
+          (* full_case = 1 *)
+          if (is_illegal) begin
+            \$133  = 2'h2;
+          end else if (\$104 ) begin
+            \$133  = 2'h2;
+          end else if (\$106 ) begin
+            \$133  = 2'h2;
+          end else if (\$112 ) begin
+            \$133  = 2'h2;
+          end else if (\$122 ) begin
+            \$133  = 2'h2;
+          end else begin
+            (* full_case = 1 *)
+            casez (inst[3:0])
+              4'h1, 4'h2, 4'h3, 4'h4, 4'h5, 4'h6, 4'h7, 4'h8:
+                  /* empty */;
+              4'h9:
+                  /* empty */;
+              4'ha:
+                  /* empty */;
+              4'hb:
+                  /* empty */;
+              4'hc:
+                  /* empty */;
+              4'hd:
+                  /* empty */;
+              4'he, 4'hf:
+                  /* empty */;
+              4'h0:
+                  if (\$123 ) begin
+                    \$133  = 2'h2;
+                  end else if (is_syscall) begin
+                    \$133  = 2'h1;
+                  end
+            endcase
+          end
+      5'h05:
+          if (pc_sum[16]) begin
+            \$133  = 2'h2;
+          end
+      5'h06:
+          if (pc_sum[16]) begin
+            \$133  = 2'h2;
+          end
+      5'h07:
+          (* full_case = 1 *)
+          if (addr_fault_buf) begin
+            \$133  = 2'h2;
+          end else if (access_denied) begin
+            \$133  = 2'h2;
+          end else begin
+            if (mem_ready) begin
+              if (pc_sum[16]) begin
+                \$133  = 2'h2;
+              end
+            end
+          end
+      5'h08:
+          (* full_case = 1 *)
+          if (addr_fault_buf) begin
+            \$133  = 2'h2;
+          end else if (access_denied) begin
+            \$133  = 2'h2;
+          end else begin
+            if (mem_ready) begin
+              if (pc_sum[16]) begin
+                \$133  = 2'h2;
+              end
+            end
+          end
+      5'h09:
+          /* empty */;
+      5'h0a:
+          (* full_case = 1 *)
+          if (addr_fault_buf) begin
+            \$133  = 2'h2;
+          end else if (access_denied) begin
+            \$133  = 2'h2;
+          end else begin
+            if (mem_ready) begin
+              if (pc_sum[16]) begin
+                \$133  = 2'h2;
+              end
+            end
+          end
+      5'h0b:
+          (* full_case = 1 *)
+          if (addr_fault_buf) begin
+            \$133  = 2'h2;
+          end else if (access_denied) begin
+            \$133  = 2'h2;
+          end else begin
+            if (mem_ready) begin
+              if (pc_sum[16]) begin
+                \$133  = 2'h2;
+              end
+            end
+          end
+      5'h0c:
+          /* empty */;
+      5'h0d:
+          if (pc_sum[16]) begin
+            \$133  = 2'h2;
+          end
+      5'h0e:
+          if (pc_sum[16]) begin
+            \$133  = 2'h2;
+          end
+      5'h0f:
+          (* full_case = 1 *)
+          if (true) begin
+            if (\$125 ) begin
+              \$133  = 2'h2;
+            end
+          end else begin
+            if (pc_sum[16]) begin
+              \$133  = 2'h2;
+            end
+          end
+      5'h10:
+          (* full_case = 1 *)
+          if (\$126 ) begin
+          end else if (\$127 ) begin
+          end else if (true) begin
+          end else begin
+            if (pc_sum[16]) begin
+              \$133  = 2'h2;
+            end
+          end
+    endcase
+    if (rst) begin
+      \$133  = 2'h3;
+    end
+  end
+  always @* begin
+    if (\$auto$verilog_backend.cc:2542:dump_module$2 ) begin end
+    \$134  = inst;
+    casez (fsm_state)
+      5'h00:
+          (* full_case = 1 *)
+          if (access_denied) begin
+          end else begin
+            if (mem_ready) begin
+              \$134 [7:0] = mem_read_data;
+            end
+          end
+      5'h01:
+          (* full_case = 1 *)
+          if (access_denied) begin
+          end else begin
+            if (mem_ready) begin
+              \$134 [15:8] = mem_read_data;
+            end
+          end
+      5'h02:
+          (* full_case = 1 *)
+          if (\$86 ) begin
+          end else if (\$88 ) begin
+          end else if (\$89 ) begin
+          end else if (access_denied) begin
+          end else begin
+            if (mem_ready) begin
+              (* full_case = 1 *)
+              if (take_interrupt) begin
+              end else begin
+                \$134 [7:0] = mem_read_data;
+              end
+            end
+          end
+      5'h03:
+          (* full_case = 1 *)
+          if (access_denied) begin
+          end else begin
+            if (mem_ready) begin
+              \$134 [15:8] = mem_read_data;
+            end
+          end
+    endcase
+    if (rst) begin
+      \$134  = 16'h0000;
+    end
+  end
+  always @* begin
+    if (\$auto$verilog_backend.cc:2542:dump_module$2 ) begin end
+    \$135  = fetch_busy;
+    casez (fsm_state)
+      5'h00:
+          /* empty */;
+      5'h01:
+          /* empty */;
+      5'h02:
+          (* full_case = 1 *)
+          if (\$86 ) begin
+          end else if (\$88 ) begin
+          end else if (\$89 ) begin
+          end else if (access_denied) begin
+          end else begin
+            \$135  = 1'h1;
+            if (mem_ready) begin
+              \$135  = 1'h0;
+            end
+          end
+    endcase
+    if (rst) begin
+      \$135  = 1'h0;
+    end
+  end
+  always @* begin
+    if (\$auto$verilog_backend.cc:2542:dump_module$2 ) begin end
+    \$136  = addr_buf;
     casez (fsm_state)
       5'h00:
           /* empty */;
@@ -2848,15 +2884,15 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
       5'h03:
           /* empty */;
       5'h04:
-          \$131  = eff_sum[15:0];
+          \$136  = eff_sum[15:0];
     endcase
     if (rst) begin
-      \$131  = 16'h0000;
+      \$136  = 16'h0000;
     end
   end
   always @* begin
     if (\$auto$verilog_backend.cc:2542:dump_module$2 ) begin end
-    \$132  = addr_fault_buf;
+    \$137  = addr_fault_buf;
     casez (fsm_state)
       5'h00:
           /* empty */;
@@ -2867,15 +2903,15 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
       5'h03:
           /* empty */;
       5'h04:
-          \$132  = addr_fault;
+          \$137  = addr_fault;
     endcase
     if (rst) begin
-      \$132  = 1'h0;
+      \$137  = 1'h0;
     end
   end
   always @* begin
     if (\$auto$verilog_backend.cc:2542:dump_module$2 ) begin end
-    \$133  = pc;
+    \$138  = pc;
     casez (fsm_state)
       5'h00:
           /* empty */;
@@ -2891,13 +2927,13 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
           (* full_case = 1 *)
           if (pc_sum[16]) begin
           end else begin
-            \$133  = pc_sum[15:0];
+            \$138  = pc_sum[15:0];
           end
       5'h06:
           (* full_case = 1 *)
           if (pc_sum[16]) begin
           end else begin
-            \$133  = pc_sum[15:0];
+            \$138  = pc_sum[15:0];
           end
       5'h07:
           (* full_case = 1 *)
@@ -2908,7 +2944,7 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
               (* full_case = 1 *)
               if (pc_sum[16]) begin
               end else begin
-                \$133  = pc_sum[15:0];
+                \$138  = pc_sum[15:0];
               end
             end
           end
@@ -2921,7 +2957,7 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
               (* full_case = 1 *)
               if (pc_sum[16]) begin
               end else begin
-                \$133  = pc_sum[15:0];
+                \$138  = pc_sum[15:0];
               end
             end
           end
@@ -2936,7 +2972,7 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
               (* full_case = 1 *)
               if (pc_sum[16]) begin
               end else begin
-                \$133  = pc_sum[15:0];
+                \$138  = pc_sum[15:0];
               end
             end
           end
@@ -2949,7 +2985,7 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
               (* full_case = 1 *)
               if (pc_sum[16]) begin
               end else begin
-                \$133  = pc_sum[15:0];
+                \$138  = pc_sum[15:0];
               end
             end
           end
@@ -2959,42 +2995,42 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
           (* full_case = 1 *)
           if (pc_sum[16]) begin
           end else begin
-            \$133  = pc_sum[15:0];
+            \$138  = pc_sum[15:0];
           end
       5'h0e:
           (* full_case = 1 *)
           if (pc_sum[16]) begin
           end else begin
-            \$133  = pc_sum[15:0];
+            \$138  = pc_sum[15:0];
           end
       5'h0f:
           (* full_case = 1 *)
           if (true) begin
             (* full_case = 1 *)
-            if (\$121 ) begin
+            if (\$125 ) begin
             end else begin
-              \$133  = { a, b };
+              \$138  = { a, b };
             end
           end else begin
             (* full_case = 1 *)
             if (pc_sum[16]) begin
             end else begin
-              \$133  = pc_sum[15:0];
+              \$138  = pc_sum[15:0];
             end
           end
       5'h10:
           (* full_case = 1 *)
-          if (\$122 ) begin
-            \$133  = read_data;
-          end else if (\$123 ) begin
-            \$133  = read_data;
+          if (\$126 ) begin
+            \$138  = read_data;
+          end else if (\$127 ) begin
+            \$138  = read_data;
           end else if (true) begin
-            \$133  = read_data;
+            \$138  = read_data;
           end else begin
             (* full_case = 1 *)
             if (pc_sum[16]) begin
             end else begin
-              \$133  = pc_sum[15:0];
+              \$138  = pc_sum[15:0];
             end
           end
       5'h11:
@@ -3008,15 +3044,15 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
       5'h15:
           /* empty */;
       5'h16:
-          \$133  = inst;
+          \$138  = inst;
     endcase
     if (rst) begin
-      \$133  = 16'h0000;
+      \$138  = 16'h0000;
     end
   end
   always @* begin
     if (\$auto$verilog_backend.cc:2542:dump_module$2 ) begin end
-    \$134  = data_buf;
+    \$139  = data_buf;
     casez (fsm_state)
       5'h00:
           /* empty */;
@@ -3037,10 +3073,10 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
       5'h08:
           /* empty */;
       5'h09:
-          \$134  = a;
+          \$139  = a;
     endcase
     if (rst) begin
-      \$134  = 8'h00;
+      \$139  = 8'h00;
     end
   end
   assign \inst$1  = inst;
@@ -3064,7 +3100,7 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
   assign n2 = inst[11:8];
   assign eff_addr = eff_sum[15:0];
   assign eff_carry = eff_sum[16];
-  assign cntxt_data = { \$136 , \pend_ir$40 , \$135  };
+  assign cntxt_data = { \$141 , \pend_ir$40 , \$140  };
   assign pend_ir_seen = \pend_ir$40 ;
   assign mem_addr = mpu_query_addr;
   assign mem_mapped = 1'h1;
@@ -3073,14 +3109,14 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
   assign \fault_data$55  = fault_data;
   assign pc_data = pc;
   assign boundary_passed = boundary_data;
-  assign \cntxt_data$59  = { \$136 , pend_ir, \$135  };
+  assign \cntxt_data$59  = { \$141 , pend_ir, \$140  };
   assign n1 = inst[7:4];
   assign n3 = inst[15:12];
-  assign \n$89  = y[7];
+  assign \n$90  = y[7];
   assign imm8 = inst[15:8];
   assign state_data = fsm_state;
-  assign \port$873$0  = \$135 ;
-  assign \port$873$3  = \$136 ;
+  assign \port$883$0  = \$140 ;
+  assign \port$883$3  = \$141 ;
   assign { \$2 [3], \$2 [1:0] } = 3'h0;
   assign \$2 [2] = extns[2];
   assign privilege_enabled = extns[2];
@@ -3095,9 +3131,9 @@ module \tt_um_jonathanuhler_misa.misa_core (clk, rst, mem_fetch, mpu_query_addr,
   assign \$8  = extns[3];
   assign \$18  = 1'h0;
   assign \$22  = access_kind;
-  assign \$75 [2:0] = 3'h0;
-  assign \$75 [3] = extns[3];
-  assign \$76  = extns[3];
+  assign \$77 [2:0] = 3'h0;
+  assign \$77 [3] = extns[3];
+  assign \$78  = extns[3];
 endmodule
 
 (* generator = "Amaranth" *)
@@ -3218,12 +3254,12 @@ module \tt_um_jonathanuhler_misa.misa_core.alu_unit (alu_op, y, c, v, cin, a, b,
 endmodule
 
 (* generator = "Amaranth" *)
-module \tt_um_jonathanuhler_misa.misa_core.cmp_unit (true, \port$859$0 , cmp_flag);
+module \tt_um_jonathanuhler_misa.misa_core.cmp_unit (true, \port$869$0 , cmp_flag);
   reg \$auto$verilog_backend.cc:2542:dump_module$4  = 0;
   output true;
   reg true;
-  input [3:0] \port$859$0 ;
-  wire [3:0] \port$859$0 ;
+  input [3:0] \port$869$0 ;
+  wire [3:0] \port$869$0 ;
   (* enum_base_type = "CmpFlag" *)
   (* enum_value_000 = "ALWAYS" *)
   (* enum_value_001 = "EQUAL" *)
@@ -3244,10 +3280,10 @@ module \tt_um_jonathanuhler_misa.misa_core.cmp_unit (true, \port$859$0 , cmp_fla
   wire v;
   wire z;
   assign \$5  = ~ \$4 ;
-  assign \$1  = ~ \port$859$0 [0];
-  assign \$2  = ~ \port$859$0 [1];
-  assign \$3  = \port$859$0 [2] ^ \port$859$0 [3];
-  assign \$4  = \port$859$0 [2] ^ \port$859$0 [3];
+  assign \$1  = ~ \port$869$0 [0];
+  assign \$2  = ~ \port$869$0 [1];
+  assign \$3  = \port$869$0 [2] ^ \port$869$0 [3];
+  assign \$4  = \port$869$0 [2] ^ \port$869$0 [3];
   always @* begin
     if (\$auto$verilog_backend.cc:2542:dump_module$4 ) begin end
     (* full_case = 1 *)
@@ -3255,7 +3291,7 @@ module \tt_um_jonathanuhler_misa.misa_core.cmp_unit (true, \port$859$0 , cmp_fla
       3'h0:
           true = 1'h1;
       3'h1:
-          true = \port$859$0 [0];
+          true = \port$869$0 [0];
       3'h2:
           true = \$1 ;
       3'h3:
@@ -3265,19 +3301,19 @@ module \tt_um_jonathanuhler_misa.misa_core.cmp_unit (true, \port$859$0 , cmp_fla
       3'h5:
           true = \$5 ;
       3'h6:
-          true = \port$859$0 [1];
+          true = \port$869$0 [1];
       default:
           true = 1'h0;
     endcase
   end
-  assign z = \port$859$0 [0];
-  assign c = \port$859$0 [1];
-  assign n = \port$859$0 [2];
-  assign v = \port$859$0 [3];
+  assign z = \port$869$0 [0];
+  assign c = \port$869$0 [1];
+  assign n = \port$869$0 [2];
+  assign v = \port$869$0 [3];
 endmodule
 
 (* generator = "Amaranth" *)
-module \tt_um_jonathanuhler_misa.misa_core.csr_reg_file (rst, query_addr, write_csr_reg, \write_data$22 , write_enable, trap_cause_data, trap_cause_enable, trap_fault_data, trap_fault_enable, read_csr_reg, pend_ir, read_data, saddr, flags, cause, extns, fault, \port$873$0 , \port$873$3 , mpu_caps, clk
+module \tt_um_jonathanuhler_misa.misa_core.csr_reg_file (rst, query_addr, write_csr_reg, \write_data$22 , write_enable, trap_cause_data, trap_cause_enable, trap_fault_data, trap_fault_enable, read_csr_reg, pend_ir, read_data, saddr, flags, cause, extns, fault, \port$883$0 , \port$883$3 , mpu_caps, clk
 );
   reg \$auto$verilog_backend.cc:2542:dump_module$5  = 0;
   input rst;
@@ -3338,10 +3374,10 @@ module \tt_um_jonathanuhler_misa.misa_core.csr_reg_file (rst, query_addr, write_
   reg [3:0] extns = 4'hf;
   output [15:0] fault;
   reg [15:0] fault = 16'h0000;
-  output [1:0] \port$873$0 ;
-  wire [1:0] \port$873$0 ;
-  output [12:0] \port$873$3 ;
-  wire [12:0] \port$873$3 ;
+  output [1:0] \port$883$0 ;
+  wire [1:0] \port$883$0 ;
+  output [12:0] \port$883$3 ;
+  wire [12:0] \port$883$3 ;
   output [2:0] mpu_caps;
   wire [2:0] mpu_caps;
   input clk;
@@ -3452,9 +3488,9 @@ module \tt_um_jonathanuhler_misa.misa_core.csr_reg_file (rst, query_addr, write_
   \tt_um_jonathanuhler_misa.misa_core.csr_reg_file.mpu_unit  mpu_unit (
     .clk(clk),
     .index(\$46 ),
-    .\port$426$0 (\$43 ),
-    .\port$427$0 (\$44 ),
-    .\port$428$0 (\$45 ),
+    .\port$436$0 (\$43 ),
+    .\port$437$0 (\$44 ),
+    .\port$438$0 (\$45 ),
     .query_addr(query_addr),
     .query_caps(mpu_caps),
     .rst(rst),
@@ -3784,8 +3820,8 @@ module \tt_um_jonathanuhler_misa.misa_core.csr_reg_file (rst, query_addr, write_
   assign extns_data = extns;
   assign fault_data = fault;
   assign cntxt_data = { cntxt[15:3], pend_ir, cntxt[1:0] };
-  assign \port$873$0  = cntxt[1:0];
-  assign \port$873$3  = cntxt[15:3];
+  assign \port$883$0  = cntxt[1:0];
+  assign \port$883$3  = cntxt[15:3];
   assign { \$1 [3], \$1 [1:0] } = 3'h0;
   assign \$1 [2] = extns[2];
   assign \$2  = extns[2];
@@ -3817,16 +3853,16 @@ module \tt_um_jonathanuhler_misa.misa_core.csr_reg_file (rst, query_addr, write_
 endmodule
 
 (* generator = "Amaranth" *)
-module \tt_um_jonathanuhler_misa.misa_core.csr_reg_file.mpu_unit (rst, \port$426$0 , \port$427$0 , \port$428$0 , query_addr, write_data, write_enable, query_caps, index, clk);
+module \tt_um_jonathanuhler_misa.misa_core.csr_reg_file.mpu_unit (rst, \port$436$0 , \port$437$0 , \port$438$0 , query_addr, write_data, write_enable, query_caps, index, clk);
   reg \$auto$verilog_backend.cc:2542:dump_module$6  = 0;
   input rst;
   wire rst;
-  output [2:0] \port$426$0 ;
-  wire [2:0] \port$426$0 ;
-  output [2:0] \port$427$0 ;
-  wire [2:0] \port$427$0 ;
-  output [7:0] \port$428$0 ;
-  wire [7:0] \port$428$0 ;
+  output [2:0] \port$436$0 ;
+  wire [2:0] \port$436$0 ;
+  output [2:0] \port$437$0 ;
+  wire [2:0] \port$437$0 ;
+  output [7:0] \port$438$0 ;
+  wire [7:0] \port$438$0 ;
   input [15:0] query_addr;
   wire [15:0] query_addr;
   input [15:0] write_data;
@@ -4029,9 +4065,9 @@ module \tt_um_jonathanuhler_misa.misa_core.csr_reg_file.mpu_unit (rst, \port$426
     end
   end
   assign read_data = { \$3 , \$2 , index, \$1  };
-  assign \port$426$0  = \$1 ;
-  assign \port$427$0  = \$2 ;
-  assign \port$428$0  = \$3 ;
+  assign \port$436$0  = \$1 ;
+  assign \port$437$0  = \$2 ;
+  assign \port$438$0  = \$3 ;
   assign \$20 [4:3] = 2'h0;
   assign { \$20 [15:5], \$20 [2:0] } = { write_data[15:5], write_data[2:0] };
 endmodule
@@ -4946,7 +4982,27 @@ module \tt_um_jonathanuhler_misa.misa_core.gp_reg_file (rst, read_gp_reg_a, read
 endmodule
 
 (* generator = "Amaranth" *)
-module \tt_um_jonathanuhler_misa.qspi_controller (\port$0$14 , clk, rst, mem_fetch, sd_oe, device_select, \port$796$0 , mem_addr, mem_request, mem_write_data, mem_write_enable, sck_high, fsm_state, claimed, out_nibble, cs_n, mem_read_data, mem_ready, bus_granted, \port$0$11 );
+module \tt_um_jonathanuhler_misa.pause_sync (clk, rst, stage1, ui_in);
+  input clk;
+  wire clk;
+  input rst;
+  wire rst;
+  output stage1;
+  reg stage1 = 1'h0;
+  input [7:0] ui_in;
+  wire [7:0] ui_in;
+  (* init = 1'h0 *)
+  wire pause;
+  reg stage0 = 1'h0;
+  always @(posedge clk)
+    stage0 <= ui_in[7];
+  always @(posedge clk)
+    stage1 <= stage0;
+  assign pause = stage1;
+endmodule
+
+(* generator = "Amaranth" *)
+module \tt_um_jonathanuhler_misa.qspi_controller (\port$0$14 , clk, rst, mem_fetch, sd_oe, device_select, \port$806$0 , mem_addr, mem_request, mem_write_data, mem_write_enable, sck_high, fsm_state, claimed, out_nibble, cs_n, mem_read_data, mem_ready, bus_granted, \port$0$11 );
   reg \$auto$verilog_backend.cc:2542:dump_module$9  = 0;
   input [1:0] \port$0$14 ;
   wire [1:0] \port$0$14 ;
@@ -4964,8 +5020,8 @@ module \tt_um_jonathanuhler_misa.qspi_controller (\port$0$14 , clk, rst, mem_fet
   (* enum_value_10 = "FLASH" *)
   input [1:0] device_select;
   wire [1:0] device_select;
-  input [3:0] \port$796$0 ;
-  wire [3:0] \port$796$0 ;
+  input [3:0] \port$806$0 ;
+  wire [3:0] \port$806$0 ;
   input [15:0] mem_addr;
   wire [15:0] mem_addr;
   input mem_request;
@@ -6105,7 +6161,7 @@ module \tt_um_jonathanuhler_misa.qspi_controller (\port$0$14 , clk, rst, mem_fet
   always @* begin
     if (\$auto$verilog_backend.cc:2542:dump_module$9 ) begin end
     (* full_case = 1 *)
-    casez (\port$796$0 [3:2])
+    casez (\port$806$0 [3:2])
       2'h0:
           tcem_cutoff = 8'h0e;
       2'h1:
@@ -6163,7 +6219,7 @@ module \tt_um_jonathanuhler_misa.qspi_controller (\port$0$14 , clk, rst, mem_fet
   always @* begin
     if (\$auto$verilog_backend.cc:2542:dump_module$9 ) begin end
     (* full_case = 1 *)
-    casez (\port$796$0 [1:0])
+    casez (\port$806$0 [1:0])
       2'h0:
           taken = rx_stage_1;
       2'h1:
@@ -6177,7 +6233,7 @@ module \tt_um_jonathanuhler_misa.qspi_controller (\port$0$14 , clk, rst, mem_fet
   always @* begin
     if (\$auto$verilog_backend.cc:2542:dump_module$9 ) begin end
     (* full_case = 1 *)
-    casez (\port$796$0 [1:0])
+    casez (\port$806$0 [1:0])
       2'h0:
           rx_busy = \$62 ;
       2'h1:
@@ -6386,9 +6442,9 @@ module \tt_um_jonathanuhler_misa.qspi_controller (\port$0$14 , clk, rst, mem_fet
   assign mem_mapped = 1'h1;
   assign mem_caps = 3'h7;
   assign bus_claim = claimed;
-  assign tcem_preset = \port$796$0 [3:2];
+  assign tcem_preset = \port$806$0 [3:2];
   assign sd_o = out_nibble;
-  assign read_delay = \port$796$0 [1:0];
+  assign read_delay = \port$806$0 [1:0];
   assign state_data = fsm_state;
   assign cs_n[2] = \$59 ;
   assign cs_n[1] = \$56 ;
