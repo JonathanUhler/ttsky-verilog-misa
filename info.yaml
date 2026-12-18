@@ -6,7 +6,7 @@ project:
   language:     "Amaranth"
   clock_hz:     25000000
 
-  tiles: "2x2"
+  tiles: "1x2"
 
   top_module:  "tt_um_jonathanuhler_misa"
 
